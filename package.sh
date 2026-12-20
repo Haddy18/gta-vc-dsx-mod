@@ -21,12 +21,12 @@ cp "$MOD/mod.json" "$MOD/index.js" "$MOD/effects.mjs" "$MOD/state.mjs" "$MOD/con
    "$MOD/gta_dsx_bridge.dll" "$MOD/gta-vc-dsxhelper.exe" "$STAGE/$MOD/"
 cp README.md LICENSE "$STAGE/"
 
-# Source zip for Nexus Mods: it quarantines archives with Windows executables.
+# Source zip for Nexus Mods: it quarantines archives with executables or shell scripts.
 SRC_STAGE="$DIST/$NAME-source"
 SRC_OUT="$DIST/$NAME-source.zip"
 rm -rf "$SRC_STAGE"
 mkdir -p "$SRC_STAGE/$MOD" "$SRC_STAGE/bridge" "$SRC_STAGE/tests"
-cp README.md LICENSE build.sh package.sh "$SRC_STAGE/"
+cp README.md LICENSE "$SRC_STAGE/"
 cp "$MOD/mod.json" "$MOD/index.js" "$MOD/effects.mjs" "$MOD/state.mjs" "$MOD/config.json" \
    "$SRC_STAGE/$MOD/"
 cp bridge/gta_dsx_bridge.c bridge/gta-vc-dsxhelper.c bridge/gta_dsx_queue.h "$SRC_STAGE/bridge/"
