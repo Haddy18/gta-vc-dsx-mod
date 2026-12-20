@@ -1,0 +1,11 @@
+*.exe
+*.dll
+*.o
+*.zip
+*.log
+dist/
+build/
+.tmp/
+__pycache__/
+*.pyc
+.freebuff/
