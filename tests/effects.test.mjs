@@ -172,7 +172,7 @@ test('readState maps native command results and normalizes enums', () => {
     GET_CHAR_ARMOUR: 25,
     STORE_WANTED_LEVEL: 3,
     IS_CHAR_SHOOTING: true,
-    IS_CHAR_IN_FLYING_VEHICLE: false
+    IS_PLAYER_IN_FLYING_VEHICLE: true
   };
   const state = readState({
     native: (name) => {
@@ -192,10 +192,12 @@ test('readState maps native command results and normalizes enums', () => {
   assert.equal(state.shooting, true);
   assert.equal(state.targeting, false);
   assert.equal(state.inWater, false);
-  assert.equal(state.flying, false);
+  assert.equal(state.flying, true);
   assert.equal(state.errors.length, 0);
   assert.ok(!called.includes('IS_PLAYER_TARGETTING_ANYTHING'));
   assert.ok(!called.includes('IS_CHAR_SWIMMING'));
+  assert.ok(!called.includes('IS_CHAR_IN_FLYING_VEHICLE'));
+  assert.ok(called.includes('IS_PLAYER_IN_FLYING_VEHICLE'));
 
   const broken = readState({
     native: (name) => {
@@ -207,6 +209,39 @@ test('readState maps native command results and normalizes enums', () => {
   });
   assert.equal(broken.valid, true);
   assert.deepEqual(broken.errors, ['IS_CHAR_IN_WATER']);
+});
+
+test('readState ignores the -1 car handle returned while entering or leaving a car', () => {
+  const called = [];
+  const values = {
+    IS_PLAYER_PLAYING: true,
+    IS_PLAYER_DEAD: false,
+    GET_PLAYER_CHAR: 123,
+    IS_CHAR_DEAD: false,
+    IS_CHAR_IN_ANY_CAR: true,
+    STORE_CAR_CHAR_IS_IN: -1,
+    IS_CHAR_ON_FOOT: true,
+    GET_CURRENT_CHAR_WEAPON: 17,
+    GET_CHAR_HEALTH: 100,
+    GET_CHAR_ARMOUR: 0,
+    STORE_WANTED_LEVEL: 0,
+    IS_CHAR_SHOOTING: false,
+    IS_CHAR_IN_WATER: false,
+    IS_PLAYER_IN_FLYING_VEHICLE: false
+  };
+  const state = readState({
+    native: (name) => {
+      called.push(name);
+      return values[name];
+    }
+  });
+  assert.equal(state.valid, true);
+  assert.equal(state.inCar, false);
+  assert.equal(state.carDead, false);
+  assert.equal(state.speed, 0);
+  assert.equal(state.errors.length, 0);
+  assert.ok(!called.includes('GET_CAR_SPEED'));
+  assert.ok(!called.includes('IS_CAR_DEAD'));
 });
 
 test('readState handles no player char cleanly', () => {
