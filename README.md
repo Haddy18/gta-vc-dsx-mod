@@ -196,6 +196,58 @@ Needs MinGW-w64 (`x86_64-w64-mingw32-gcc`), for example:
 `winget install BrechtSanders.WinLibs.POSIX.UCRT`. The tests need Node 18 or
 newer.
 
+## Contributing
+
+Bug reports, fixes, new weapon or car effects and support for more game builds
+are welcome. Open an issue before a larger change, so the approach stays in one
+line.
+
+### Report a bug or a mod that does not work
+
+Open an issue with the **Bug report** template. Send logs as text or files, not
+screenshots, and send all three from the **same game session**:
+
+- `cleo_redux.log` next to ``ViceCity.exe``
+- `%LOCALAPPDATA%\gta-vc-dsx-bridge.log`
+- `%LOCALAPPDATA%\gta-vc-dsxhelper.log`
+
+Before you start:
+
+1. In `cleo\gta-vc-dsx-mod\config.json` set `"log_state": true`.
+2. Close the game and delete `cleo_redux.log` and both `%LOCALAPPDATA%` logs.
+3. Start DSX (**Settings → Networking → Mod system** on, adaptive triggers,
+   lights and haptics switches on), then the game.
+4. Play 2-3 minutes on foot (shoot with different weapons) and in a car.
+5. Close the game and send the three logs with the issue. Say the game version
+   and store, CLEO Redux version, mod version, DSX version, controller model
+   and what you already tried.
+
+The [Verify](#verify) section lists the lines a healthy session shows. If the
+mod does nothing, check first that CLEO Redux loads other scripts, that
+`cleo\cleo_plugins\Dylib64.cleo` exists and that DSX is running.
+
+### Build and test
+
+```bash
+./build.sh                           # bridge DLL and helper (MinGW-w64)
+node --test tests/effects.test.mjs   # effect logic and state mapping (Node 18+)
+./package.sh 0.1.0                   # release and source zip in dist/
+```
+
+### Pull requests
+
+- One change per pull request. Say what it changes and why.
+- Game state comes from CLEO Redux native commands in `gta-vc-dsx-mod/state.mjs`;
+  effects and trigger parameters are in `gta-vc-dsx-mod/effects.mjs`; the bridge and
+  the helper are C in `bridge/`.
+- When you change effect logic or the state mapping, add or adjust a test in
+  `tests/effects.test.mjs` and run the tests before you push.
+- Play the change in game with DSX and send the logs from that session.
+- New tunables go in `config.json` defaults and in the Settings table of this
+  README.
+- Keep the code, comments and docs in English.
+- Contributions are MIT-licensed, like this project.
+
 ## Credits
 
 - DSX Mod System protocol: [Paliverse/DSX](https://github.com/Paliverse/DSX).
