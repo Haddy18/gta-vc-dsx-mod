@@ -37,10 +37,14 @@ the L2 aim wall is active while firing; pressing L2 without firing gives the
 light idle wall. The lightbar aiming colour is kept in the config but firing
 (red) wins over aiming.
 
+> **Store support:** this mod is only implemented for the **Rockstar Games
+> Launcher** version of the game. The **Steam** version is not supported yet;
+> see [#1](https://github.com/Haddy18/gta-vc-dsx-mod/issues/1).
+
 ## Requirements
 
-- GTA: Vice City – The Definitive Edition on PC (RGL, Steam or Epic) with a
-  version supported by CLEO Redux 1.6 or newer (for example `1.0.17.37725`,
+- GTA: Vice City – The Definitive Edition on PC (**Rockstar Games Launcher**)
+  with a version supported by CLEO Redux 1.6 or newer (for example `1.0.17.37725`,
   `1.0.17.39540`, `1.0.112.6680`, `1.0.113.21181`).
 - [CLEO Redux](https://re.cleo.li/) 1.6 or newer installed in the game folder
   (`...\Gameface\Binaries\Win64\`), with Ultimate ASI Loader (`dinput8.dll` or
