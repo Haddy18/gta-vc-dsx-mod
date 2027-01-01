@@ -47,7 +47,7 @@ wall.
 
 ## Install
 
-1. Download `gta-vc-dsx-0.1.0.zip` from the releases page.
+1. Download `gta-vc-dsx-0.1.1.zip` from the releases page.
 2. Go to `...\Grand Theft Auto Vice City - The Definitive Edition\Gameface\Binaries\Win64\`
    (the folder with `ViceCity.exe` and `cleo\`).
 3. Copy the `cleo` folder from the zip into that folder, merging with the
