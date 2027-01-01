@@ -246,11 +246,20 @@ static int game_focused(DsxQueue *queue)
 
 int main(void)
 {
-    HANDLE mutex = CreateMutexA(NULL, TRUE, HELPER_MUTEX);
-    if (mutex && GetLastError() == ERROR_ALREADY_EXISTS) {
-        CloseHandle(mutex);
-        return 0;
+    HANDLE mutex = NULL;
+    for (int attempt = 0; attempt < 60 && !mutex; attempt++) {
+        HANDLE m = CreateMutexA(NULL, TRUE, HELPER_MUTEX);
+        if (!m)
+            break;
+        if (GetLastError() == ERROR_ALREADY_EXISTS) {
+            CloseHandle(m);
+            Sleep(50);
+        } else {
+            mutex = m;
+        }
     }
+    if (!mutex)
+        return 0;
 
     char path[MAX_PATH];
     const char *base = getenv("LOCALAPPDATA");
@@ -316,10 +325,27 @@ int main(void)
     LONG prev_heartbeat = queue->heartbeat;
     DWORD last_heartbeat_change = GetTickCount();
 
-    log_line("game pid %ld, focused %s", (long)queue->pid, focused ? "yes" : "no");
+    LONG game_pid = 0;
+    HANDLE game = NULL;
+    if (queue->pid > 0) {
+        game = OpenProcess(SYNCHRONIZE, FALSE, (DWORD)queue->pid);
+        game_pid = queue->pid;
+    }
+    log_line("game pid %ld, focused %s", game_pid, focused ? "yes" : "no");
 
     for (;;) {
         DWORD now = GetTickCount();
+        LONG pid = queue->pid;
+        if (pid != game_pid) {
+            if (game)
+                CloseHandle(game);
+            game_pid = pid;
+            game = (pid > 0) ? OpenProcess(SYNCHRONIZE, FALSE, (DWORD)pid) : NULL;
+        }
+        if (game && WaitForSingleObject(game, 0) == WAIT_OBJECT_0) {
+            log_line("game process exited");
+            break;
+        }
         if ((LONG)(now - (DWORD)queue->heartbeat) > ALIVE_MS)
             break;
 
@@ -455,6 +481,8 @@ int main(void)
         closesocket(sock);
     }
     log_line("helper stop, %d packets", sent);
+    if (game)
+        CloseHandle(game);
     UnmapViewOfFile((LPCVOID)queue);
     CloseHandle(mapping);
     if (udp_ready)
